@@ -1564,6 +1564,79 @@ const ABILITY_LIST: AbilityData[] = [
     description: "The stain keeps growing: at the end of each turn, the opponent loses 1/16 of its max HP.",
     rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
   },
+  // wave 18
+  {
+    id: 'solidBrass',
+    name: "Solid Brass",
+    description: "Half a tonne of metal: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'airborneSpread',
+    name: "Airborne Spread",
+    description: "The cold spreads: at the end of each turn, the opponent loses 1/16 of its max HP.",
+    rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'immuneResponse',
+    name: "Immune Response",
+    description: "The body fights back: the first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'intangibleShadows',
+    name: "Intangible",
+    description: "Only a shadow: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'liveOrdnance',
+    name: "Live Ordnance",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'selfImprovement',
+    name: "Self-Improvement",
+    description: "He keeps upgrading himself: the first time he survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'chillingPresence',
+    name: "Chilling Presence",
+    description: "When it enters the field, the cold slows the opponent: Speed −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spe: -1 } }],
+  },
+  {
+    id: 'riledUp',
+    name: "Riled Up",
+    description: "Poke the bear: the first time it survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'hollowBody',
+    name: "Hollow Body",
+    description: "No organs, no blood: it can never start Bleeding.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Bleeding'] }],
+  },
+  {
+    id: 'sharpWings',
+    name: "Sharp Wings",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'marbleSwarm',
+    name: "Marble Swarm",
+    description: "Solid stone: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'propagating',
+    name: "Propagating",
+    description: "Deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
