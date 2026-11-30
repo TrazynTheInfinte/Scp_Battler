@@ -1704,6 +1704,79 @@ const ABILITY_LIST: AbilityData[] = [
     description: "Rubber-coated: it can never be Stunned.",
     rules: [{ kind: 'statusImmunity', statuses: ['Stunned'] }],
   },
+  // wave 20
+  {
+    id: 'unwritten',
+    name: "Unwritten",
+    description: "Hard to pin down in words or blows: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'consumingHate',
+    name: "Consuming Hate",
+    description: "Deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
+  {
+    id: 'hungryRock',
+    name: "Hungry Rock",
+    description: "Feed me: the first time it survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'entrancing',
+    name: "Entrancing",
+    description: "When it enters the field, the opponent sways in place: Speed −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spe: -1 } }],
+  },
+  {
+    id: 'underfoot',
+    name: "Underfoot",
+    description: "An attacker that hits it with a Physical move has a 20% chance to start Bleeding.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Bleeding', chance: 20 }],
+  },
+  {
+    id: 'nightHunter',
+    name: "Night Hunter",
+    description: "Deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
+  {
+    id: 'hardReset',
+    name: "Hard Reset",
+    description: "When it enters the field, the opponent loses its stat boosts.",
+    rules: [{ kind: 'clearOpponentBoostsOnEntry' }],
+  },
+  {
+    id: 'intangibleLight',
+    name: "Intangible Light",
+    description: "Only light: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'liarsTell',
+    name: "Liar's Tell",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'shapeshift',
+    name: "Shapeshift",
+    description: "It reshapes around the blow: the first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'snowfall',
+    name: "Snowfall",
+    description: "When it enters the field, the cold slows the opponent: Speed −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spe: -1 } }],
+  },
+  {
+    id: 'drawnThing',
+    name: "Drawn Thing",
+    description: "Only ink and paper: takes 0.75x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.75 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(

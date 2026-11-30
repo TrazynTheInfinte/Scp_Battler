@@ -16,6 +16,15 @@ export interface Update {
 
 export const UPDATES: readonly Update[] = [
   {
+    id: '2026-11-30-wave-20',
+    date: '2026-11-30',
+    title: 'Wave 20: Hidden SCPs',
+    added: [
+      '12 new SCPs: 610, 617, 621, 625, 631, 633, 640, 645, 647, 649, 655 and 2521.',
+      'SCP-2521 hides the SCP in the slot after it (or itself, if it is last) from your opponent: name, class, types, stats, moves and Equipment, until SCP-2521 is neutralized.',
+    ],
+  },
+  {
     id: '2026-11-29-wave-19',
     date: '2026-11-29',
     title: 'Wave 19',
