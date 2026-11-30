@@ -757,8 +757,8 @@ const ABILITY_LIST: AbilityData[] = [
   {
     id: 'metamorphosis',
     name: "Metamorphosis",
-    description: "It begins to wake: the first time it survives a damaging hit after entering, Speed +1.",
-    rules: [{ kind: 'boostWhenHit', changes: { spe: 1 }, maxPerEntry: 1 }],
+    description: "It begins to wake: the first time it survives a damaging hit after entering, Sp. Def +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spd: 1 }, maxPerEntry: 1 }],
   },
   {
     id: 'lightHunters',
@@ -1636,6 +1636,73 @@ const ABILITY_LIST: AbilityData[] = [
     name: "Propagating",
     description: "Deals 1.3x damage to targets that have a status condition.",
     rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
+  // wave 19
+  {
+    id: 'falseConfidence',
+    name: "False Confidence",
+    description: "Its wielder believes nothing can hurt them: opponents can't lower its stats.",
+    rules: [{ kind: 'blockStatDrops' }],
+  },
+  {
+    id: 'shroudOfDark',
+    name: "Shroud of Dark",
+    description: "The lights go out: when it enters the field, the opponent's Accuracy −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { acc: -1 } }],
+  },
+  {
+    id: 'whirlingRounds',
+    name: "Whirling Rounds",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'toldTrue',
+    name: "Told True",
+    description: "The story says otherwise: stat drops the opponent causes become boosts of the same size.",
+    rules: [{ kind: 'reverseStatDrops' }],
+  },
+  {
+    id: 'pressStart',
+    name: "Press Start",
+    description: "Speed +1 whenever it enters the field.",
+    rules: [{ kind: 'boostOnEntry', changes: { spe: 1 } }],
+  },
+  {
+    id: 'staticCharge',
+    name: "Static Charge",
+    description: "An attacker that hits it with a Physical move has a 20% chance to be Stunned.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Stunned', chance: 20 }],
+  },
+  {
+    id: 'leadShielding',
+    name: "Lead Shielding",
+    description: "Shielded against its own shells: it can never be Irradiated.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Irradiated'] }],
+  },
+  {
+    id: 'stormFront',
+    name: "Storm Front",
+    description: "Rain and wind batter the field: at the end of each turn, the opponent loses 1/16 of its max HP.",
+    rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'dorianCurse',
+    name: "Dorian's Curse",
+    description: "Whoever harms him pays: an attacker that damages him with a move loses 1/8 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 8 }],
+  },
+  {
+    id: 'immaterial',
+    name: "Immaterial",
+    description: "Only a concept: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'insulated',
+    name: "Insulated",
+    description: "Rubber-coated: it can never be Stunned.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Stunned'] }],
   },
 ]
 
