@@ -14,7 +14,7 @@ import {
   type StepResult,
   type TeamEquipment,
 } from '../engine'
-import { HOSTILE, PLAYER, formatEvents } from './battleLog'
+import { HOSTILE, PLAYER, formatEvents, shownName } from './battleLog'
 
 /** One engine step, kept for playback: the state before, what happened, and the state after. */
 export interface Step {
@@ -132,6 +132,6 @@ export function toStep(dex: Dex, before: BattleState, result: StepResult, hostil
 }
 
 function createSessionIntro(dex: Dex, s: BattleState, opponent?: Opponent): string[] {
-  const name = (side: 0 | 1) => dex.species[s.sides[side].team[s.sides[side].active].speciesId].name
+  const name = (side: 0 | 1) => shownName(dex, s, side, s.sides[side].active)
   return [`${opponent?.tag ?? 'The hostile site'} deployed ${name(HOSTILE)}.`, `You deployed ${name(PLAYER)}.`]
 }

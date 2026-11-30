@@ -20,15 +20,18 @@ import {
   ContainmentCard,
   EquipmentTag,
   GiftBadge,
+  HiddenCard,
+  HiddenScpOverlay,
   ScpInfoOverlay,
   ScreenGuideButton,
   TypeBadge,
   TypeChartButton,
 } from '../components'
 import { abilityReveals, abilityRevealed, redactionFor } from '../scpInfo'
+import { HIDDEN_NAME, hiderIndex, isHiddenIn } from '../hidden'
 import { BATTLE_GUIDE } from '../screenGuides'
 import { framesFor, type Frame } from '../playback'
-import { lineFor, voiceAfter } from '../voice'
+import { openingLine, voiceAfter } from '../voice'
 import { TYPE_ABBR, describeMove, effectivenessTag, powerLabel } from '../text'
 
 const LONG_PRESS_MS = 450
@@ -64,14 +67,15 @@ function hpClass(hp: number, max: number): string {
   return r > 0.5 ? 'hp-high' : r > 0.2 ? 'hp-mid' : 'hp-low'
 }
 
-function HpBar({ c, exact }: { c: Combatant; exact: boolean }) {
+/** `exact`: HP numbers; `bare`: no numbers at all (an opponent's Hidden SCP). */
+function HpBar({ c, exact, bare = false }: { c: Combatant; exact: boolean; bare?: boolean }) {
   const pct = Math.max(0, (c.hp / c.stats.hp) * 100)
   return (
     <div className="hp">
       <div className="hp-track" aria-hidden>
         <span className={hpClass(c.hp, c.stats.hp)} style={{ width: `${pct}%` }} />
       </div>
-      <span className="hp-text">{exact ? `${c.hp}/${c.stats.hp}` : `${Math.ceil(pct)}%`}</span>
+      {!bare && <span className="hp-text">{exact ? `${c.hp}/${c.stats.hp}` : `${Math.ceil(pct)}%`}</span>}
     </div>
   )
 }
@@ -89,15 +93,17 @@ function SideInfo({
 }) {
   const c = activeOf(state, side)
   const sp = ROSTER.species[c.speciesId]
+  const hidden = side === HOSTILE && isHiddenIn(ROSTER, state, side, state.sides[side].active)
+  const shown = hidden ? HIDDEN_NAME : sp.name
   const remaining = state.sides[side].team.filter((m) => m.hp > 0).length
   return (
     <div className={`side-info ${side === HOSTILE ? 'hostile' : 'own'}`}>
       {owner && <span className="muted small">{owner}</span>}
       <div className="row" style={{ gap: 6 }}>
-        <strong>{sp.name}</strong>
+        <strong>{shown}</strong>
         <button
           className="btn btn-small info-btn"
-          aria-label={`${sp.name} details`}
+          aria-label={`${shown} details`}
           onClick={(e) => {
             e.stopPropagation() // not a tap to skip playback
             onInspect()
@@ -105,8 +111,8 @@ function SideInfo({
         >
           ⓘ
         </button>
-        <ClassBadge objectClass={sp.objectClass} />
-        <GiftBadge speciesId={sp.id} />
+        {!hidden && <ClassBadge objectClass={sp.objectClass} />}
+        {!hidden && <GiftBadge speciesId={sp.id} />}
         {c.status && <span className="badge status-badge">{c.status.name.toUpperCase()}</span>}
         {c.stages.acc < 0 && <span className="badge status-badge">ACC −{-c.stages.acc}</span>}
         {c.bent && (
@@ -136,16 +142,14 @@ function SideInfo({
         )}
       </div>
       <div className="row" style={{ gap: 4 }}>
-        {sp.types.map((t) => (
-          <TypeBadge key={t} type={t} />
-        ))}
-        <EquipmentTag id={c.equipment} />
+        {!hidden && sp.types.map((t) => <TypeBadge key={t} type={t} />)}
+        {!hidden && <EquipmentTag id={c.equipment} />}
         <span className="muted small">
           {'●'.repeat(remaining)}
           {'○'.repeat(state.sides[side].team.length - remaining)}
         </span>
       </div>
-      <HpBar c={c} exact={side === PLAYER} />
+      <HpBar c={c} exact={side === PLAYER} bare={hidden} />
     </div>
   )
 }
@@ -245,6 +249,8 @@ export function BattleScreen({
   const foe = activeOf(state, HOSTILE)
   const mySpecies = ROSTER.species[me.speciesId]
   const foeTypes = ROSTER.species[foe.speciesId].types
+  // The opponent's Hidden SCP: no card art, and no effectiveness tags that would give its types away.
+  const foeHidden = isHiddenIn(ROSTER, state, HOSTILE, state.sides[HOSTILE].active)
   // Controls act on the real state, and only once playback has caught up.
   const real = real_.state
   const waiting = status.kind === 'waiting'
@@ -282,7 +288,7 @@ export function BattleScreen({
   useEffect(() => {
     if (greeted.current || !driver.voice) return
     greeted.current = true
-    speak(lineFor(driver.voice, 'start', randomPick), driver.initial.log.length)
+    speak(openingLine(driver.voice, ROSTER, driver.initial.state, randomPick), driver.initial.log.length)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per battle
   }, [])
   useEffect(() => {
@@ -418,7 +424,7 @@ export function BattleScreen({
             key={`h${hit?.side === HOSTILE ? hit.n : 0}`}
             className={`field-art${hit?.side === HOSTILE ? ' hit' : ''}${foe.hp <= 0 ? ' down' : ''}`}
           >
-            <ContainmentCard speciesId={foe.speciesId} />
+            {foeHidden ? <HiddenCard /> : <ContainmentCard speciesId={foe.speciesId} />}
           </div>
         </div>
         <div className="field-row own">
@@ -521,7 +527,7 @@ export function BattleScreen({
             <div className="moves">
               {mySpecies.moves.map((id, i) => {
                 const m = ROSTER.moves[id]
-                const tag = m.category === 'Status' ? '' : effectivenessTag(typeEffectiveness(m.type, foeTypes))
+                const tag = m.category === 'Status' || foeHidden ? '' : effectivenessTag(typeEffectiveness(m.type, foeTypes))
                 const shown = moveName(ROSTER, mySpecies.id, m)
                 const desc = `${shown}: ${describeMove(m)}`
                 return (
@@ -568,6 +574,11 @@ export function BattleScreen({
       {inspect &&
         (() => {
           const c = state.sides[inspect.side].team[inspect.teamIndex]
+          if (inspect.side === HOSTILE && isHiddenIn(ROSTER, state, HOSTILE, inspect.teamIndex)) {
+            const at = hiderIndex(ROSTER, state.sides[HOSTILE].team.map((m) => m.speciesId))
+            const hiderName = at === inspect.teamIndex ? null : ROSTER.species[state.sides[HOSTILE].team[at].speciesId].name
+            return <HiddenScpOverlay hiderName={hiderName} onClose={() => setInspect(null)} />
+          }
           return (
             <ScpInfoOverlay
               speciesId={c.speciesId}

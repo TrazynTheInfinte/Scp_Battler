@@ -5,7 +5,7 @@ import { recordOutcome, submitDecision, submitHash } from '../online/room'
 import { hashMismatch, matchSetup, type RoomData } from '../online/roomData'
 import type { Step } from './battleController'
 import type { BattleDriver, BattleView, DriverListener, DriverStatus } from './battleDriver'
-import { HOSTILE, PLAYER, formatEvents } from './battleLog'
+import { HOSTILE, PLAYER, formatEvents, shownName } from './battleLog'
 import { mirrorEvent, mirrorState } from './mirror'
 
 const NO_CONTEST = {
@@ -179,7 +179,7 @@ export class OnlineDriver implements BattleDriver {
 
   private introLines(): string[] {
     const start = this.view(this.match.start.state)
-    const name = (side: 0 | 1) => ROSTER.species[start.sides[side].team[start.sides[side].active].speciesId].name
+    const name = (side: 0 | 1) => shownName(ROSTER, start, side, start.sides[side].active)
     return [
       `${this.opponent} deployed ${name(HOSTILE)}.`,
       `You deployed ${name(PLAYER)}.`,

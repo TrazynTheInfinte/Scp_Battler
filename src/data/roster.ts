@@ -55,6 +55,7 @@ function toSpecies(scp: ScpDefinition): SpeciesData {
     ability: scp.ability,
     ...(scp.moveNames ? { moveNames: scp.moveNames } : {}),
     ...(scp.gift ? { gift: scp.gift } : {}),
+    ...(scp.hider ? { hider: scp.hider } : {}),
   }
 }
 

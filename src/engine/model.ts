@@ -177,6 +177,8 @@ export interface SpeciesData {
   moveNames?: Readonly<Record<string, string>>
   /** A Gift SCP: only Accounts holding a Grant for it may field it (enforced outside the engine). */
   gift?: GiftKind
+  /** A Hider: the team slot after it (itself, when last) is a Hidden SCP to its opponents (enforced outside the engine). */
+  hider?: true
 }
 
 /** Who a Gift SCP was made for: playtesters, or the game's admin. */

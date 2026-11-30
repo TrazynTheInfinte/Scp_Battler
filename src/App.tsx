@@ -32,6 +32,7 @@ import { ResultScreen } from './ui/screens/ResultScreen'
 import { TeamBuilderScreen } from './ui/screens/TeamBuilderScreen'
 import { TeamPreviewScreen } from './ui/screens/TeamPreviewScreen'
 import { TitleScreen } from './ui/screens/TitleScreen'
+import { visibleTeam } from './ui/hidden'
 import { useTeamShelf } from './ui/teamShelf'
 import {
   TUTORIAL_LEAD,
@@ -73,13 +74,19 @@ function newMatch(
     kind === 'o5'
       ? strongTeam(ROSTER, rng, ROSTER_ORDER, WIN_RATES)
       : kind === 'engineer' && playerTeam.length > 0
-        ? counterTeam(ROSTER, rng, ROSTER_ORDER, WIN_RATES, playerTeam, playerEquipment)
+        ? counterTeam(ROSTER, rng, ROSTER_ORDER, WIN_RATES, ...visibleArgs(playerTeam, playerEquipment))
         : randomTeam(ROSTER, rng, ROSTER_ORDER)
   const aiEquipment =
     kind === 'o5' || kind === 'engineer'
       ? strongEquipment(ROSTER, rng, aiTeam, WIN_RATES)
       : randomEquipment(ROSTER, rng, aiTeam)
   return { aiTeam, aiEquipment, seed, opponent }
+}
+
+/** The Engineer can't plan for the player's Hidden SCP: it counters only the SCPs it can see. */
+function visibleArgs(team: readonly string[], equipment: readonly (string | null)[]): [string[], (string | null)[]] {
+  const v = visibleTeam(ROSTER, team, equipment)
+  return [v.team, v.equipment]
 }
 
 /**

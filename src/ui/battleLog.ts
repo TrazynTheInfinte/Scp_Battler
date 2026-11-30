@@ -1,4 +1,14 @@
-import { MAX_TRAP_LAYERS, STRUGGLE, moveName, type BattleEvent, type BattleState, type Dex, type SideIndex } from '../engine'
+import {
+  MAX_TRAP_LAYERS,
+  STRUGGLE,
+  isNeutralized,
+  moveName,
+  type BattleEvent,
+  type BattleState,
+  type Dex,
+  type SideIndex,
+} from '../engine'
+import { HIDDEN_NAME, hiddenSlot, hiderIndex, isHiddenIn } from './hidden'
 import { STAT_LABEL } from './text'
 
 /** What end-of-turn status damage is called in the log. */
@@ -19,6 +29,8 @@ export const HOSTILE: SideIndex = 1
  * names the right SCP. The opponent's HP is reported as a percentage only.
  * `hostileTag` names the opponent ("Nine-Tailed Fox" gives "Nine-Tailed Fox's
  * SCP-682"); without one, its SCPs are "Hostile" and it is "The hostile site".
+ * The opponent's Hidden SCP (see hidden.ts) goes unnamed, and so do its
+ * moves, ability and Equipment, until its Hider is neutralized.
  */
 export function formatEvents(
   before: BattleState,
@@ -28,8 +40,15 @@ export function formatEvents(
 ): string[] {
   const active: [number, number] = [before.sides[0].active, before.sides[1].active]
   const site = hostileTag ?? 'The hostile site'
+  const hostileIds = before.sides[HOSTILE].team.map((c) => c.speciesId)
+  const hider = hiderIndex(dex, hostileIds)
+  const slot = hiddenSlot(dex, hostileIds)
+  let hiderDown = hider < 0 || isNeutralized(before.sides[HOSTILE].team[hider])
+  const hidden = (side: SideIndex, teamIndex: number) => side === HOSTILE && !hiderDown && teamIndex === slot
+  const hiddenNow = (side: SideIndex) => hidden(side, active[side])
   /** An SCP's plain name, for lines that already say whose it is. */
-  const bare = (side: SideIndex, teamIndex: number) => dex.species[before.sides[side].team[teamIndex].speciesId].name
+  const bare = (side: SideIndex, teamIndex: number) =>
+    hidden(side, teamIndex) ? HIDDEN_NAME : dex.species[before.sides[side].team[teamIndex].speciesId].name
   const nameAt = (side: SideIndex, teamIndex: number) => {
     const name = bare(side, teamIndex)
     if (side !== HOSTILE) return name
@@ -67,7 +86,9 @@ export function formatEvents(
         break
       case 'move':
         lines.push(
-          `${name(e.side)} used ${moveName(dex, before.sides[e.side].team[active[e.side]].speciesId, dex.moves[e.moveId] ?? STRUGGLE)}.`,
+          hiddenNow(e.side)
+            ? `${name(e.side)} used a move.`
+            : `${name(e.side)} used ${moveName(dex, before.sides[e.side].team[active[e.side]].speciesId, dex.moves[e.moveId] ?? STRUGGLE)}.`,
         )
         if (e.moveId === STRUGGLE.id) lines.splice(-1, 0, `${name(e.side)} has no PP left!`)
         break
@@ -120,16 +141,28 @@ export function formatEvents(
         break
       case 'ability': {
         const ability = dex.abilities[e.abilityId]
+        if (hiddenNow(e.side)) {
+          lines.push(`${name(e.side)}'s ability${e.typeName ? ': now resistant to a type.' : '!'}`)
+          break
+        }
         const label = `${name(e.side)}'s ${ability?.name.toUpperCase() ?? e.abilityId}`
         lines.push(e.typeName ? `${label}: now resistant to ${e.typeName}.` : `${label}!`)
         break
       }
       case 'equipment':
-        lines.push(`${name(e.side)}'s ${dex.equipment[e.equipmentId]?.name ?? e.equipmentId}!`)
+        lines.push(`${name(e.side)}'s ${hiddenNow(e.side) ? 'Equipment' : (dex.equipment[e.equipmentId]?.name ?? e.equipmentId)}!`)
         break
-      case 'neutralized':
-        lines.push(`${nameAt(e.side, e.teamIndex)} was neutralized.`)
+      case 'neutralized': {
+        // A Hider that hid itself falls still unnamed (playback shows it at 0 HP first, so check the slot, not its HP).
+        const selfHidden = e.side === HOSTILE && e.teamIndex === hider && slot === hider
+        const fallen = selfHidden ? (hostileTag ? `${hostileTag}'s ${HIDDEN_NAME}` : `Hostile ${HIDDEN_NAME}`) : nameAt(e.side, e.teamIndex)
+        lines.push(`${fallen} was neutralized.`)
+        if (e.side === HOSTILE && e.teamIndex === hider && slot !== null) {
+          hiderDown = true
+          lines.push(`The Hidden SCP is revealed: ${dex.species[hostileIds[slot]].name}!`)
+        }
         break
+      }
       case 'forfeit':
         lines.push(e.side === PLAYER ? 'You forfeited.' : `${site} forfeited.`)
         break
@@ -187,6 +220,13 @@ export function formatEvents(
     }
   }
   return lines
+}
+
+/** An SCP's name as this player sees it: the opponent's Hidden SCP goes unnamed. */
+export function shownName(dex: Dex, state: BattleState, side: SideIndex, teamIndex: number): string {
+  return side === HOSTILE && isHiddenIn(dex, state, side, teamIndex)
+    ? HIDDEN_NAME
+    : dex.species[state.sides[side].team[teamIndex].speciesId].name
 }
 
 function amountText(side: SideIndex, amount: number, max: number): string {

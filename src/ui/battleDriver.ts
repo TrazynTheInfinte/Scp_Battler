@@ -1,6 +1,7 @@
 import type { OpponentKind } from '../ai/opponents'
 import { STRUGGLE, activeOf, combatantMove, isStruggling, moveName, type BattleState, type Choice } from '../engine'
-import { HOSTILE } from './battleLog'
+import { HOSTILE, shownName } from './battleLog'
+import { isHiddenIn } from './hidden'
 import { playerForfeit, playerReplace, playerTurn, type Advance, type Session, type Step } from './battleController'
 
 /**
@@ -91,8 +92,9 @@ export function planText(session: Session): string | null {
   const who = session.opponent?.tag ?? 'The opponent'
   const active = activeOf(session.state, HOSTILE)
   if (plan.kind === 'switch') {
-    return `${who} will switch to ${session.dex.species[session.state.sides[HOSTILE].team[plan.teamIndex].speciesId].name}.`
+    return `${who} will switch to ${shownName(session.dex, session.state, HOSTILE, plan.teamIndex)}.`
   }
+  if (isHiddenIn(session.dex, session.state, HOSTILE, session.state.sides[HOSTILE].active)) return `${who} will use a move.`
   const moveId = session.dex.species[active.speciesId].moves[plan.moveIndex]
   const move = isStruggling(active) ? STRUGGLE : combatantMove(session.dex, active, moveId)
   return `${who} will use ${moveName(session.dex, active.speciesId, move)}.`

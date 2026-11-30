@@ -1,8 +1,9 @@
 import type { OpponentKind } from '../ai/opponents'
-import { ENGINEER_MOVE_LINES, VOICE_LINES, type VoiceTrigger } from '../ai/voiceLines'
+import { ENGINEER_BLIND_START, ENGINEER_MOVE_LINES, VOICE_LINES, type VoiceTrigger } from '../ai/voiceLines'
 import { combatantMove, isNeutralized, moveName, type BattleState, type Dex } from '../engine'
 import type { Step } from './battleController'
 import { HOSTILE, PLAYER } from './battleLog'
+import { hiddenSlot } from './hidden'
 
 /** What the opponent says after some steps: who says it and the line. */
 export interface VoiceLine {
@@ -17,6 +18,13 @@ const ORDER: readonly VoiceTrigger[] = ['win', 'lose', 'koFoe', 'lostOne', 'last
 export function lineFor(kind: OpponentKind, trigger: VoiceTrigger, pick: (n: number) => number): string {
   const lines = VOICE_LINES[kind][trigger]
   return lines[pick(lines.length)]
+}
+
+/** The opening line. The Engineer complains instead when the player brings a Hidden SCP he couldn't plan for. */
+export function openingLine(kind: OpponentKind, dex: Dex, state: BattleState, pick: (n: number) => number): string {
+  const playerIds = state.sides[PLAYER].team.map((c) => c.speciesId)
+  if (kind === 'engineer' && hiddenSlot(dex, playerIds) !== null) return ENGINEER_BLIND_START[pick(ENGINEER_BLIND_START.length)]
+  return lineFor(kind, 'start', pick)
 }
 
 /**

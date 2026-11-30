@@ -38,6 +38,8 @@ export interface ScpDefinition {
    * Grant for it can use. Its id is `gift-<name>`.
    */
   gift?: GiftKind
+  /** A Hider (see GLOSSARY.md): the slot after it in the team is a Hidden SCP to its opponents. */
+  hider?: true
   /** Gift SCPs only: their own original moves (any number, unlike a Signature Move). */
   ownMoves?: readonly MoveData[]
   /** Id of an ability in abilities.ts. */

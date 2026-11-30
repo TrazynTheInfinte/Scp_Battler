@@ -5,6 +5,13 @@ import type { OpponentKind } from './opponents'
  * moments, shown in a speech bubble and the battle log. Purely cosmetic: they
  * never touch the battle or its RNG. One is picked at random per trigger.
  */
+/** The Engineer's opening line when the player brings a Hidden SCP: he couldn't plan for it. */
+export const ENGINEER_BLIND_START: readonly string[] = [
+  "One of your SCPs is a blank page. I can't plan for a blank page.",
+  'I read your whole file. Someone tore a page out. Cute.',
+  "There's a gap in my schematics where your team should be. I hate gaps.",
+]
+
 export type VoiceTrigger = 'start' | 'koFoe' | 'lostOne' | 'superEffective' | 'lastLow' | 'win' | 'lose'
 
 export const VOICE_TRIGGERS: readonly VoiceTrigger[] = ['start', 'koFoe', 'lostOne', 'superEffective', 'lastLow', 'win', 'lose']

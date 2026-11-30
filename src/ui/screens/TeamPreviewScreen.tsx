@@ -1,6 +1,16 @@
 import { useState } from 'react'
 import { ROSTER } from '../../data/roster'
-import { ClassBadge, ContainmentCard, EquipmentTag, ScpInfoOverlay, TypeBadge, TypeChartButton } from '../components'
+import {
+  ClassBadge,
+  ContainmentCard,
+  EquipmentTag,
+  HiddenCard,
+  HiddenScpOverlay,
+  ScpInfoOverlay,
+  TypeBadge,
+  TypeChartButton,
+} from '../components'
+import { HIDDEN_NAME, hiddenSlot, hiderIndex } from '../hidden'
 import { redactionFor } from '../scpInfo'
 
 function TeamGrid({
@@ -10,6 +20,7 @@ function TeamGrid({
   onSelect,
   only,
   onInspect,
+  hidden,
 }: {
   team: readonly string[]
   equipment: readonly (string | null)[]
@@ -19,12 +30,21 @@ function TeamGrid({
   only?: number
   /** Tap a card to see its details (the opponent's team). */
   onInspect?: (i: number) => void
+  /** The team's Hidden SCP: masked on the opponent's team, tagged on your own. */
+  hidden?: { slot: number | null; masked: boolean }
 }) {
   return (
     <div className="preview-grid">
       {team.map((id, i) => {
         const sp = ROSTER.species[id]
-        const content = (
+        const isHidden = hidden?.slot === i
+        const content =
+          isHidden && hidden.masked ? (
+            <>
+              <HiddenCard />
+              <strong className="small">{HIDDEN_NAME}</strong>
+            </>
+          ) : (
           <>
             <ContainmentCard speciesId={id} />
             <strong className="small">{sp.name}</strong>
@@ -35,6 +55,11 @@ function TeamGrid({
               ))}
             </div>
             <EquipmentTag id={equipment[i] ?? null} />
+            {isHidden && (
+              <span className="badge status-badge" title="Hidden from your opponent until your Hider is neutralized">
+                HIDDEN
+              </span>
+            )}
           </>
         )
         return onSelect ? (
@@ -48,7 +73,12 @@ function TeamGrid({
             {content}
           </button>
         ) : onInspect ? (
-          <button key={id} className="preview-card" onClick={() => onInspect(i)} aria-label={`${sp.name} details`}>
+          <button
+            key={id}
+            className="preview-card"
+            onClick={() => onInspect(i)}
+            aria-label={`${isHidden && hidden.masked ? HIDDEN_NAME : sp.name} details`}
+          >
             {content}
           </button>
         ) : (
@@ -85,6 +115,8 @@ export function TeamPreviewScreen({
 }) {
   const [lead, setLead] = useState<number | null>(null)
   const [inspect, setInspect] = useState<number | null>(null)
+  const aiHidden = hiddenSlot(ROSTER, aiTeam)
+  const aiHider = hiderIndex(ROSTER, aiTeam)
   return (
     <main className="screen">
       <div className="screen-head">
@@ -96,9 +128,15 @@ export function TeamPreviewScreen({
       </div>
       <section className="stack">
         <p className="section-label">{opponentLabel} — TAP AN SCP FOR DETAILS</p>
-        <TeamGrid team={aiTeam} equipment={aiEquipment} onInspect={setInspect} />
+        <TeamGrid team={aiTeam} equipment={aiEquipment} onInspect={setInspect} hidden={{ slot: aiHidden, masked: true }} />
       </section>
-      {inspect !== null && (
+      {inspect !== null && inspect === aiHidden && (
+        <HiddenScpOverlay
+          hiderName={aiHider === aiHidden ? null : ROSTER.species[aiTeam[aiHider]].name}
+          onClose={() => setInspect(null)}
+        />
+      )}
+      {inspect !== null && inspect !== aiHidden && (
         <ScpInfoOverlay
           speciesId={aiTeam[inspect]}
           equipment={aiEquipment[inspect] ?? null}
@@ -119,6 +157,7 @@ export function TeamPreviewScreen({
           selected={lead ?? undefined}
           onSelect={setLead}
           only={guide?.lead}
+          hidden={{ slot: hiddenSlot(ROSTER, playerTeam), masked: false }}
         />
       </section>
       <button className="btn btn-primary" disabled={lead === null} onClick={() => lead !== null && onBegin(lead)}>

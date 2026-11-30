@@ -71,6 +71,36 @@ export function ContainmentCard({ speciesId }: { speciesId: string }) {
   )
 }
 
+/** The card a Hidden SCP shows its opponents: no number, class or types. */
+export function HiddenCard() {
+  return (
+    <div className="card-art" role="img" aria-label="Hidden SCP image">
+      <div className="card-band class-Hidden">HIDDEN</div>
+      <div className="card-body">
+        <div className="card-label">SCP</div>
+        <div className="card-number">???</div>
+        <div className="card-types">??? · ???</div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Details of an opponent's Hidden SCP: only that it's hidden, and by whom.
+ * `hiderName` is null when the Hider hides itself, so naming it would give it away.
+ */
+export function HiddenScpOverlay({ hiderName, onClose }: { hiderName: string | null; onClose: () => void }) {
+  const by = hiderName ?? 'whatever is hiding it'
+  return (
+    <Overlay title="Hidden SCP" onClose={onClose}>
+      <p className="small">
+        {hiderName ? `${hiderName} is hiding this SCP. ` : ''}Its name, class, types, stats, ability, moves and
+        Equipment stay hidden until {by} is neutralized.
+      </p>
+    </Overlay>
+  )
+}
+
 const STAT_ORDER = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const
 const STAT_MAX = 150
 

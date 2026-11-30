@@ -22,6 +22,7 @@ import { EQUIPMENT_ORDER } from '../../data/equipment'
 import { GIFT_ORDER, ROSTER, ROSTER_ORDER } from '../../data/roster'
 import { lockedGifts } from '../../online/accountData'
 import { DossierCard, ScreenGuideButton, TypeChartButton } from '../components'
+import { hiddenSlot } from '../hidden'
 import { TEAM_BUILDER_GUIDE } from '../screenGuides'
 import { NO_FILTER, filterRoster, isFiltering, type RosterFilter } from '../rosterFilter'
 import { useToggle } from '../hooks'
@@ -222,6 +223,7 @@ export function TeamBuilderScreen({
   const activeFilters = filter.types.size + filter.classes.size
 
   const cost = teamCost(ROSTER, team)
+  const hiddenAt = hiddenSlot(ROSTER, team)
   const gearCost = equipmentCost(ROSTER, equipment)
   const gearBudget = equipmentBudget(ROSTER, team)
   // A saved team may hold a Gift SCP this Account doesn't (signed out, or the Grant was taken back).
@@ -328,6 +330,14 @@ export function TeamBuilderScreen({
                       <span className={`class-${ROSTER.species[id].objectClass}`}>
                         {locked.includes(id) && '🔒 '}
                         {ROSTER.species[id].name.replace('SCP-', '')}
+                        {hiddenAt === i && (
+                          <>
+                            <br />
+                            <span className="small" title="Hidden from your opponent until your Hider is neutralized">
+                              HIDDEN
+                            </span>
+                          </>
+                        )}
                         <br />
                         <span className="muted">✕</span>
                       </span>

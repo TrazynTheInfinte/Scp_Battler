@@ -25,6 +25,7 @@ import {
   matchup,
   type ObjectClass,
 } from '../../engine'
+import { ROSTER } from '../../data/roster'
 import { ScreenGuideList, TypeBadge, TypeChartButton } from '../components'
 import { SCREEN_GUIDES } from '../screenGuides'
 
@@ -42,6 +43,11 @@ const LIMITED = LIMITS.length > 1 ? `${LIMITS.slice(0, -1).join(', ')} and ${LIM
 const IMMUNE = Object.entries(STATUS_IMMUNITIES)
   .map(([type, status]) => `${type} SCPs can't be ${status === 'Bleeding' ? 'made to Bleed' : `made ${status}`}`)
   .join('; ')
+
+/** Hiders (see hidden.ts), by name. */
+const HIDERS = Object.values(ROSTER.species)
+  .filter((sp) => sp.hider)
+  .map((sp) => sp.name)
 
 /** The two types a ring type is super effective against. */
 const beats = (t: (typeof TYPE_RING)[number]) => TYPE_RING.filter((d) => matchup(t, d) === 2)
@@ -90,6 +96,13 @@ export function HowToPlayScreen({ onBack, onTutorial }: { onBack: () => void; on
         </li>
         <li>At most {LIMITED} per team.</li>
         <li>Tap an SCP in the list to read its dossier: stats, moves, and Ability. Save teams you like for later.</li>
+        {HIDERS.length > 0 && (
+          <li>
+            {HIDERS.join(' and ')} hides the SCP in the slot after it (or itself, if it's last) from your opponent: its
+            name, class, types, stats, moves and Equipment stay hidden until {HIDERS.length > 1 ? 'that Hider' : 'it'} is
+            neutralized.
+          </li>
+        )}
       </Section>
 
       <Section title="3 · EQUIPMENT">

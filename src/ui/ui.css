@@ -222,6 +222,7 @@
 .card-band.class-Keter { background: var(--keter); }
 .card-band.class-Thaumiel { background: var(--thaumiel); }
 .card-band.class-Apollyon { background: var(--apollyon); }
+.card-band.class-Hidden { background: var(--muted); }
 .card-body {
   position: relative;
   z-index: 1;

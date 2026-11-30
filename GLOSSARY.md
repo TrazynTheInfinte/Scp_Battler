@@ -66,6 +66,14 @@ _Avoid_: Fan pick, custom SCP, guest SCP
 An original SCP made for this game rather than taken from the wiki, given to specific Accounts as a reward (to playtesters, or the admin's own). Only an Account holding a Grant for it may field it; the AI never does. It may be Mundane and has its own moves instead of Move Pool moves. Balanced like every other SCP.
 _Avoid_: Custom SCP, exclusive SCP, unlock, admin SCP (say Gift SCP)
 
+**Hider**:
+An SCP that keeps one of its teammates secret: the SCP in the slot after it (itself, when it's last) is a Hidden SCP to its opponents.
+_Avoid_: Cloaker, concealer
+
+**Hidden SCP**:
+The SCP a Hider keeps secret. Its opponents see no name, class, types, stats, moves or Equipment for it until the Hider is neutralized, and The Engineer can't plan against it. Its owner always sees it.
+_Avoid_: Masked SCP, secret SCP, redacted SCP (redaction is the Gift SCP view)
+
 **Wave**:
 A batch of about twelve new SCPs added to the roster together and balanced as a group, most popular eligible SCPs first.
 _Avoid_: Expansion, DLC, set, generation
