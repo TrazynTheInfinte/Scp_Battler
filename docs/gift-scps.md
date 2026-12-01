@@ -10,6 +10,9 @@ Firebase console.
 | SCP-ADM-1, The Phoenix | `gift-phoenix` | admin |
 | SCP-ADM-2, The Conductor | `gift-conductor` | admin |
 | SCP-ADM-3, The Hourglass | `gift-hourglass` | admin |
+| SCP-ADM-4, The Containment Specialist | `gift-specialist` | admin |
+| SCP-ADM-5, SCP-420-J | `gift-four-twenty` | admin |
+| SCP-ADM-6, Mekhane | `gift-mekhane` | admin |
 
 ## One-time setup
 
@@ -40,7 +43,10 @@ The finished shape looks like this:
   "<your account id>": {
     "gift-phoenix": true,
     "gift-conductor": true,
-    "gift-hourglass": true
+    "gift-hourglass": true,
+    "gift-specialist": true,
+    "gift-four-twenty": true,
+    "gift-mekhane": true
   },
   "<a playtester's account id>": {
     "gift-lucky-break": true
