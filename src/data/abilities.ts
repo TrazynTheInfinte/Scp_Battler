@@ -2315,6 +2315,79 @@ const ABILITY_LIST: AbilityData[] = [
     description: "Nobody hears a thing: takes 0.8x damage from Special moves.",
     rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
   },
+  // wave 28
+  {
+    id: 'lightBender',
+    name: "Light Bender",
+    description: "Light bends around it: takes 0.8x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
+  },
+  {
+    id: 'onlyADream',
+    name: "Only a Dream",
+    description: "Hard to lay a hand on: takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'saucerGlide',
+    name: "Saucer Glide",
+    description: "Floating high above: takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'darkCorner',
+    name: "Dark Corner",
+    description: "Its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'rageOfTheForest',
+    name: "Rage of the Forest",
+    description: "The first time it survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'iSeeYou',
+    name: "I See You",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'enforcers',
+    name: "Enforcers",
+    description: "Deals 1.2x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.2 }],
+  },
+  {
+    id: 'solidarity',
+    name: "Solidarity",
+    description: "The first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'quietSpread',
+    name: "Quiet Spread",
+    description: "Heals 1/16 of its max HP at the end of each turn.",
+    rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'flaredFrill',
+    name: "Flared Frill",
+    description: "When it enters the field, the opponent flinches back: Speed −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spe: -1 } }],
+  },
+  {
+    id: 'toxicWaste',
+    name: "Toxic Waste",
+    description: "It is made of the stuff: it can never become Irradiated.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Irradiated'] }],
+  },
+  {
+    id: 'disarming',
+    name: "Disarming",
+    description: "When it enters the field, the opponent lowers its guard and loses its stat boosts.",
+    rules: [{ kind: 'clearOpponentBoostsOnEntry' }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
