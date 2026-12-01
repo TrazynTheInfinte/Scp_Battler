@@ -2163,6 +2163,85 @@ const ABILITY_LIST: AbilityData[] = [
     description: "Heals 1/16 of its max HP at the end of each turn.",
     rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
   },
+  // wave 26
+  {
+    id: 'shatteredGlass',
+    name: "Shattered Glass",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'feignedDaze',
+    name: "Feigned Daze",
+    description: "The first time it survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'infested',
+    name: "Infested",
+    description: "An attacker that hits it with a Physical move has a 20% chance to start Bleeding.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Bleeding', chance: 20 }],
+  },
+  {
+    id: 'openingGambit',
+    name: "Opening Gambit",
+    description: "When it enters the field, the opponent is outplayed: Defense −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { def: -1 } }],
+  },
+  {
+    id: 'nestTheft',
+    name: "Nest Theft",
+    description: "When it enters the field, the opponent loses its stat boosts.",
+    rules: [{ kind: 'clearOpponentBoostsOnEntry' }],
+  },
+  {
+    id: 'endlessGulls',
+    name: "Endless Gulls",
+    description: "The first time it survives a damaging hit after entering, Speed +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spe: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'silentHunter',
+    name: "Silent Hunter",
+    description: "Its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'stranglerRoots',
+    name: "Strangler Roots",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'throughTheWires',
+    name: "Through the Wires",
+    description: "Each damaging hit it lands has a 10% chance to set the target Burning.",
+    rules: [{ kind: 'afflictOnHit', status: 'Burning', chance: 10 }],
+  },
+  {
+    id: 'amnesticBreath',
+    name: "Amnestic Breath",
+    description: "Each damaging hit it lands has a 20% chance to make the target Amnesiac.",
+    rules: [{ kind: 'afflictOnHit', status: 'Amnesiac', chance: 20 }],
+  },
+  {
+    id: 'stringsAttached',
+    name: "Strings Attached",
+    description: "When it enters the field, the opponent is strung up: Speed −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spe: -1 } }],
+  },
+  {
+    id: 'catching',
+    name: "Catching",
+    description: "An attacker that hits it with a Physical move has a 20% chance to become Irradiated.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Irradiated', chance: 20 }],
+  },
+  {
+    id: 'clayRanks',
+    name: "Clay Ranks",
+    description: "The first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
