@@ -2084,6 +2084,85 @@ const ABILITY_LIST: AbilityData[] = [
     description: "At the end of each turn, the opponent loses 1/16 of its max HP.",
     rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
   },
+  // wave 25
+  {
+    id: 'grazing',
+    name: "Grazing",
+    description: "Heals 1/16 of its max HP at the end of each turn.",
+    rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'slippery',
+    name: "Slippery",
+    description: "Blows splash right through: takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'webBetweenWorlds',
+    name: "Web Between Worlds",
+    description: "When it enters the field, the opponent is caught in the web: Speed −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spe: -1 } }],
+  },
+  {
+    id: 'swarmFeast',
+    name: "Swarm Feast",
+    description: "Deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
+  {
+    id: 'riverBody',
+    name: "River Body",
+    description: "Made of the river: takes 0.8x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
+  },
+  {
+    id: 'endlessFlow',
+    name: "Endless Flow",
+    description: "It replaces what it loses: heals 1/16 of its max HP at the end of each turn.",
+    rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'hardToPerceive',
+    name: "Hard to Perceive",
+    description: "Its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'ancientAlloy',
+    name: "Ancient Alloy",
+    description: "Takes 0.8x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
+  },
+  {
+    id: 'metalBond',
+    name: "Metal Bond",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'perfectVacuum',
+    name: "Perfect Vacuum",
+    description: "Nothing to hit: takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'writhingMass',
+    name: "Writhing Mass",
+    description: "The first time it survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'riotPlating',
+    name: "Riot Plating",
+    description: "Takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'fastMetabolism',
+    name: "Fast Metabolism",
+    description: "Heals 1/16 of its max HP at the end of each turn.",
+    rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(

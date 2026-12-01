@@ -16,6 +16,12 @@ export interface Update {
 
 export const UPDATES: readonly Update[] = [
   {
+    id: '2026-11-30-wave-25',
+    date: '2026-11-30',
+    title: 'Wave 25',
+    added: ['13 new SCPs: 843, 845, 848, 851, 856, 861, 870, 875, 882, 885, 906, 912 and 913.'],
+  },
+  {
     id: '2026-11-30-wave-24',
     date: '2026-11-30',
     title: 'Wave 24',
