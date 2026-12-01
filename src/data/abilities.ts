@@ -1926,6 +1926,85 @@ const ABILITY_LIST: AbilityData[] = [
     description: "It builds a car from what hit it: the first time it survives a damaging hit after entering, Attack +1.",
     rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
   },
+  // wave 23
+  {
+    id: 'stillBurning',
+    name: "Still Burning",
+    description: "An attacker that hits it with a Physical move has a 20% chance to start Burning.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Burning', chance: 20 }],
+  },
+  {
+    id: 'pressureHull',
+    name: "Pressure Hull",
+    description: "Built for the deep: takes 0.8x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
+  },
+  {
+    id: 'compromisedImmunity',
+    name: "Compromised Immunity",
+    description: "Deals 1.2x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.2 }],
+  },
+  {
+    id: 'deerInHeadlights',
+    name: "Deer in the Headlights",
+    description: "Each damaging hit it lands has a 10% chance to Stun the target.",
+    rules: [{ kind: 'afflictOnHit', status: 'Stunned', chance: 10 }],
+  },
+  {
+    id: 'stormHunter',
+    name: "Storm Hunter",
+    description: "Strikes in the rain: its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'gelatinousBody',
+    name: "Gelatinous Body",
+    description: "Blows sink into the jelly: takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'thornedVines',
+    name: "Thorned Vines",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'heavyIsotopes',
+    name: "Heavy Isotopes",
+    description: "It eats radiation: it can never become Irradiated, and a Physical attacker has a 20% chance to become Irradiated.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Irradiated'] }, { kind: 'afflictAttacker', category: 'Physical', status: 'Irradiated', chance: 20 }],
+  },
+  {
+    id: 'paralysedPrey',
+    name: "Paralysed Prey",
+    description: "Deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
+  {
+    id: 'skittishLeap',
+    name: "Skittish Leap",
+    description: "The first time it survives a damaging hit after entering, Speed +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spe: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'crookedHouse',
+    name: "Crooked House",
+    description: "When it enters the field, the walls start to lean: the opponent’s Defense −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { def: -1 } }],
+  },
+  {
+    id: 'moltenBody',
+    name: "Molten Body",
+    description: "An attacker that hits it with a Physical move has a 20% chance to start Burning.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Burning', chance: 20 }],
+  },
+  {
+    id: 'livingBlood',
+    name: "Living Blood",
+    description: "It is already all blood: it can never start Bleeding.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Bleeding'] }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
