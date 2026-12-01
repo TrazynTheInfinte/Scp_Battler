@@ -339,9 +339,11 @@ export function resolveTurn(
   for (const side of orderBySpeed(s, switchers, rng)) {
     const choice = choices[side] as Extract<Choice, { kind: 'switch' }>
     const from = s.sides[side].active
+    const pass = passer(s, dex, side, choice.teamIndex, events)
     switchIn(s, side, choice.teamIndex, s.turn)
     events.push({ type: 'switch', side, from, to: choice.teamIndex })
     runSwitchIn(s, dex, side, rng, events)
+    if (pass) passOn(s, side, pass, events)
   }
 
   // 2. Moves, ordered by whoever is active now (after switches).
@@ -410,9 +412,11 @@ export function resolveReplacements(
 
   for (const side of ordered as SideIndex[]) {
     const pick = picks[side] as number
+    const pass = passer(s, dex, side, pick, events)
     switchIn(s, side, pick, s.turn + 1)
     events.push({ type: 'replace', side, to: pick })
     runSwitchIn(s, dex, side, rng, events)
+    if (pass) passOn(s, side, pass, events)
   }
   s.rngState = rng.state
   // Traps may Neutralize a replacement as it arrives: end the battle, or ask again.
@@ -582,6 +586,55 @@ function runSwitchIn(s: BattleState, dex: Dex, side: SideIndex, rng: Rng, events
   for (const effect of effectsOf(dex, activeOf(s, side))) {
     effect.onSwitchIn?.(abilityContext(s, dex, side, effect, rng, events))
   }
+  reassemble(s, dex, side, events)
+}
+
+/**
+ * Pass It Around: if `side`'s active is leaving healthy (switching or
+ * withdrawing, not Neutralized) and has the rule, announce it while it's still
+ * on the field and return it, so passOn can treat the teammate at `to`
+ * coming in. Silent if that teammate is unhurt and has no status.
+ */
+function passer(s: BattleState, dex: Dex, side: SideIndex, to: number, events: BattleEvent[]): Ability | null {
+  const c = activeOf(s, side)
+  if (isNeutralized(c)) return null
+  const effect = effectsOf(dex, c).find((e) => e.passOnHeal)
+  if (!effect) return null
+  const next = s.sides[side].team[to]
+  if (next.hp >= next.stats.hp && !next.status) return null
+  events.push(triggered(side, effect))
+  return effect
+}
+
+/** The teammate that just came in heals and is cured (unless Traps Neutralized it on arrival). */
+function passOn(s: BattleState, side: SideIndex, pass: Ability, events: BattleEvent[]): void {
+  const c = activeOf(s, side)
+  if (isNeutralized(c)) return
+  heal(s, side, pass.passOnHeal as number, events)
+  if (c.status) {
+    events.push({ type: 'statusEnded', side, status: c.status.name })
+    c.status = null
+  }
+}
+
+/**
+ * Reassembly, as `side`'s active enters: if it has the rule, it gains its
+ * per-piece boost for each Neutralized teammate (a piece), up to its max.
+ */
+function reassemble(s: BattleState, dex: Dex, side: SideIndex, events: BattleEvent[]): void {
+  const c = activeOf(s, side)
+  if (isNeutralized(c)) return
+  const effect = effectsOf(dex, c).find((e) => e.reassembles)
+  if (!effect) return
+  const { maxPieces: max, perPiece } = effect.reassembles as NonNullable<Ability['reassembles']>
+  const pieces = Math.min(s.sides[side].team.filter(isNeutralized).length, max)
+  if (pieces === 0) return
+  const changes = Object.fromEntries(
+    Object.entries(perPiece).map(([stat, n]) => [stat, (n as number) * pieces]),
+  ) as Partial<StatStages>
+  if ((Object.keys(changes) as (keyof StatStages)[]).every((k) => c.stages[k] >= MAX_STAGE)) return
+  events.push(triggered(side, effect))
+  changeStages(s, dex, side, changes, false, events)
 }
 
 /**
@@ -817,6 +870,7 @@ function foretell(s: BattleState, dex: Dex, side: SideIndex, move: MoveData): vo
     category: move.category,
     attack: effectiveStat(user, stat),
     sameType: (species(dex, user.speciesId).types as readonly string[]).includes(move.type),
+    userClass: species(dex, user.speciesId).objectClass,
   }
   s.delayed = [...(s.delayed ?? []), strike]
 }
@@ -839,7 +893,7 @@ function landStrikes(s: BattleState, dex: Dex, rng: Rng, events: BattleEvent[]):
     const defense = effectiveStat(target, d.category === 'Physical' ? 'def' : 'spd')
     const effectiveness = typeEffectiveness(d.type, species(dex, target.speciesId).types)
     const abilityMultiplier = effectsOf(dex, target).reduce(
-      (m, e) => m * (e.incomingDamageMultiplier?.(target, move) ?? 1),
+      (m, e) => m * (e.incomingDamageMultiplier?.(target, move, d.userClass ?? 'Safe') ?? 1),
       1,
     )
     const damage = computeDamage({
@@ -1017,10 +1071,17 @@ function damageFor(
   const { attack, defense } = attackAndDefense(user, target, move, crit)
   const effectiveness = move.typeless ? 1 : typeEffectiveness(move.type, targetSpecies.types)
   const burnMultiplier = user.status?.name === 'Burning' && move.category === 'Physical' ? BURN_PHYSICAL_MULTIPLIER : 1
+  const vsType = move.powerVsType && (targetSpecies.types as readonly string[]).includes(move.powerVsType.type)
+    ? move.powerVsType.multiplier
+    : 1
   const abilityMultiplier =
-    effectsOf(dex, target).reduce((m, e) => m * (e.incomingDamageMultiplier?.(target, move) ?? 1), 1) *
-    effectsOf(dex, user).reduce((m, e) => m * (e.outgoingDamageMultiplier?.(user, target, move) ?? 1), 1) *
-    burnMultiplier
+    effectsOf(dex, target).reduce((m, e) => m * (e.incomingDamageMultiplier?.(target, move, userSpecies.objectClass) ?? 1), 1) *
+    effectsOf(dex, user).reduce(
+      (m, e) => m * (e.outgoingDamageMultiplier?.(user, target, move, targetSpecies.objectClass) ?? 1),
+      1,
+    ) *
+    burnMultiplier *
+    vsType
   const damage = computeDamage({
     level,
     power: move.power,

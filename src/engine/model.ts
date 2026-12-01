@@ -74,6 +74,8 @@ export interface MoveData {
   priority?: number
   /** Draining: the user heals this fraction of the damage it deals. */
   drain?: number
+  /** Deals `multiplier` damage to targets of `type` (e.g. double against Biological). */
+  powerVsType?: { type: TypeName; multiplier: number }
   /** Multi-hit: strikes a rolled number of times, from min to max (see MULTI_HIT_WEIGHTS). */
   hits?: readonly [min: number, max: number]
   /** Charge: the first turn only charges; the next turn it strikes automatically. */
@@ -140,6 +142,18 @@ export type AbilityRule =
   | { kind: 'ignoresTraps' }
   /** Each damaging hit it lands has `chance`% to give the target `status`. */
   | { kind: 'afflictOnHit'; status: StatusName; chance: number }
+  /**
+   * Stronger the higher the opponent's object class: per class tier above Safe
+   * (Euclid 1 ... Apollyon 4) it deals `perTier` more damage and takes `perTier` less.
+   */
+  | { kind: 'classScaled'; perTier: number }
+  /** When it switches out (not when Neutralized), the teammate coming in heals `fraction` of max HP and is cured. */
+  | { kind: 'passItAround'; fraction: number }
+  /**
+   * Each Neutralized teammate is a piece: when it enters the field it gains
+   * `perPiece` once per piece, counting at most `maxPieces`.
+   */
+  | { kind: 'reassembly'; maxPieces: number; perPiece: Partial<StatStages> }
 
 export interface AbilityData {
   id: string
@@ -278,6 +292,8 @@ export interface DelayedStrike {
   category: MoveCategory
   /** The user's effective attacking stat when it used the move. */
   attack: number
+  /** The user's object class (for Class-Scaled defenders). Absent on strikes from older saves. */
+  userClass?: ObjectClass
   sameType: boolean
 }
 

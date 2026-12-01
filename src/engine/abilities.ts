@@ -1,4 +1,6 @@
-import type { AbilityData, AbilityRule, Combatant, Dex, EquipmentData, MoveData, StatStages, StatusName } from './model'
+import type {
+  AbilityData, AbilityRule, Combatant, Dex, EquipmentData, MoveData, ObjectClass, StatStages, StatusName,
+} from './model'
 import type { Rng } from './rng'
 import { ACC_MIN_STAGE, MAX_STAGE, MIN_STAGE } from './stats'
 import type { TypeName } from './typeChart'
@@ -64,14 +66,18 @@ interface AbilityHooks {
   crescendo?: { perStack: number; maxStacks: number }
   /** Takes no damage from Traps when it switches in. */
   ignoresTraps?: boolean
+  /** Pass It Around: the teammate it switches out for heals this fraction of max HP and is cured. */
+  passOnHeal?: number
+  /** Reassembly: on entry, gains `perPiece` for each Neutralized teammate, up to `maxPieces` (see the 'reassembly' rule). */
+  reassembles?: { maxPieces: number; perPiece: Partial<StatStages> }
 
   // --- Hooks ---
   /** Turn order: return true to move before a non-prioritized opponent. */
   movesFirst?(self: Combatant): boolean
-  /** Extra multiplier on damage this SCP takes from `move`. */
-  incomingDamageMultiplier?(self: Combatant, move: MoveData): number
-  /** Extra multiplier on damage this SCP deals with `move` to `target`. */
-  outgoingDamageMultiplier?(self: Combatant, target: Combatant, move: MoveData): number
+  /** Extra multiplier on damage this SCP takes from `move`, used by an attacker of `attackerClass`. */
+  incomingDamageMultiplier?(self: Combatant, move: MoveData, attackerClass: ObjectClass): number
+  /** Extra multiplier on damage this SCP deals with `move` to `target`, of `targetClass`. */
+  outgoingDamageMultiplier?(self: Combatant, target: Combatant, move: MoveData, targetClass: ObjectClass): number
   /** After this SCP takes move damage and survives. `opponent` is the attacker. */
   afterDamagedByMove?(ctx: AbilityContext, move: MoveData): void
   /** After this SCP lands a damaging hit on a target that survives (once per hit). `opponent` is the target. */
@@ -92,6 +98,9 @@ export interface Ability extends AbilityHooks {
   description: string
   source: 'ability' | 'equipment'
 }
+
+/** How far above Safe an object class sits, for Class-Scaled. */
+export const CLASS_TIER: Readonly<Record<ObjectClass, number>> = { Safe: 0, Euclid: 1, Keter: 2, Thaumiel: 3, Apollyon: 4 }
 
 /** True if every stat in `changes` that would rise is already at +6. */
 const allMaxed = (stages: StatStages, changes: Partial<StatStages>) =>
@@ -246,6 +255,15 @@ function hooksFor(rule: AbilityRule): AbilityHooks {
           ctx.inflictStatus('opponent', rule.status)
         },
       }
+    case 'classScaled':
+      return {
+        outgoingDamageMultiplier: (_self, _target, _move, targetClass) => 1 + rule.perTier * CLASS_TIER[targetClass],
+        incomingDamageMultiplier: (_self, _move, attackerClass) => 1 - rule.perTier * CLASS_TIER[attackerClass],
+      }
+    case 'passItAround':
+      return { passOnHeal: rule.fraction }
+    case 'reassembly':
+      return { reassembles: { maxPieces: rule.maxPieces, perPiece: rule.perPiece } }
     case 'clearOpponentBoostsOnEntry':
       return {
         onSwitchIn(ctx) {
@@ -273,6 +291,10 @@ export function compileAbility(data: AbilityData, source: Ability['source'] = 'a
   if (parts.some((p) => p.frozenWhileWatched)) ability.frozenWhileWatched = true
   if (parts.some((p) => p.healsEachTurn)) ability.healsEachTurn = true
   if (parts.some((p) => p.ignoresTraps)) ability.ignoresTraps = true
+  const pieces = parts.find((p) => p.reassembles)
+  if (pieces) ability.reassembles = pieces.reassembles
+  const passOn = parts.find((p) => p.passOnHeal)
+  if (passOn) ability.passOnHeal = passOn.passOnHeal
   const crits = parts.flatMap((p) => (p.critOneIn ? [p.critOneIn] : []))
   if (crits.length > 0) ability.critOneIn = Math.min(...crits)
   const rebirth = parts.find((p) => p.rebirthFraction)
@@ -287,10 +309,12 @@ export function compileAbility(data: AbilityData, source: Ability['source'] = 'a
   const first = fns('movesFirst')
   if (first.length > 0) ability.movesFirst = (self) => first.some((f) => f(self))
   const incoming = fns('incomingDamageMultiplier')
-  if (incoming.length > 0) ability.incomingDamageMultiplier = (self, move) => incoming.reduce((m, f) => m * f(self, move), 1)
+  if (incoming.length > 0) {
+    ability.incomingDamageMultiplier = (self, move, cls) => incoming.reduce((m, f) => m * f(self, move, cls), 1)
+  }
   const outgoing = fns('outgoingDamageMultiplier')
   if (outgoing.length > 0) {
-    ability.outgoingDamageMultiplier = (self, target, move) => outgoing.reduce((m, f) => m * f(self, target, move), 1)
+    ability.outgoingDamageMultiplier = (self, target, move, cls) => outgoing.reduce((m, f) => m * f(self, target, move, cls), 1)
   }
   const afterHit = fns('afterDamagedByMove')
   if (afterHit.length > 0) ability.afterDamagedByMove = (ctx, move) => afterHit.forEach((f) => f(ctx, move))

@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest'
 import {
   activeOf,
   createBattle,
+  createCombatant,
+  expectedDamage,
+  resolveReplacements,
   resolveTurn,
   type BattleEvent,
   type BattleState,
+  type Dex,
+  type ObjectClass,
+  type TypeName,
   type Choice,
 } from '../engine'
 import { padTeam } from '../engine/testing/teams'
@@ -207,5 +213,116 @@ describe('The Hourglass (SCP-ADM-3)', () => {
     r = resolveTurn(r.state, ROSTER, [move(2), move(0)]) // turn 4: the second lands
     expect(ofType(r.events, 'foretold').map((e) => e.phase)).toEqual(['lands'])
     expect(r.state.delayed).toBeUndefined()
+  })
+})
+
+/** The roster with `id` recast as another class and/or types, for matchup checks. */
+const recast = (id: string, change: { objectClass?: ObjectClass; types?: readonly [TypeName] }): Dex => ({
+  ...ROSTER,
+  species: { ...ROSTER.species, [id]: { ...ROSTER.species[id], ...change } },
+})
+
+describe('The Containment Specialist (SCP-ADM-4)', () => {
+  const hit = (dex: Dex, from: string, to: string, moveId: string) =>
+    expectedDamage(dex, createCombatant(dex, from), createCombatant(dex, to), dex.moves[moveId])
+
+  it('Know Your Enemy: deals 10% more and takes 10% less per class above Safe', () => {
+    const foeAttack = ROSTER.species[WALL].moves.find((m) => ROSTER.moves[m].category !== 'Status') as string
+    const asSafe = recast(WALL, { objectClass: 'Safe' })
+    const ratio = (cls: ObjectClass, dealt: boolean) => {
+      const dex = recast(WALL, { objectClass: cls })
+      return dealt
+        ? hit(dex, 'gift-specialist', WALL, 'containment-procedures') / hit(asSafe, 'gift-specialist', WALL, 'containment-procedures')
+        : hit(dex, WALL, 'gift-specialist', foeAttack) / hit(asSafe, WALL, 'gift-specialist', foeAttack)
+    }
+    expect(ratio('Euclid', true)).toBeCloseTo(1.1, 1)
+    expect(ratio('Apollyon', true)).toBeCloseTo(1.4, 1)
+    expect(ratio('Keter', false)).toBeCloseTo(0.8, 1)
+    expect(ratio('Apollyon', false)).toBeCloseTo(0.6, 1)
+  })
+
+  it('Lockdown Contains the target and lays a layer of Traps', () => {
+    for (let seed = 1; seed < 50; seed++) {
+      const r = resolveTurn(battle('gift-specialist', WALL, seed), ROSTER, [move(2), move(FOE_IDLE)])
+      if (ofType(r.events, 'miss').length > 0) continue
+      expect(activeOf(r.state, 1).status?.name).toBe('Contained')
+      expect(r.state.sides[1].traps).toBe(1)
+      return
+    }
+    expect.fail('Lockdown never hit')
+  })
+})
+
+describe('SCP-420-J (SCP-ADM-5): Pass It Around', () => {
+  const hurt = (s: BattleState) => {
+    const mate = s.sides[0].team[1]
+    mate.hp = Math.floor(mate.stats.hp / 2)
+    mate.status = { name: 'Bleeding', turnsLeft: null }
+    return mate.stats.hp
+  }
+
+  it('a switch heals the teammate coming in by 1/4 and cures it', () => {
+    const s = battle('gift-four-twenty')
+    const max = hurt(s)
+    const r = resolveTurn(s, ROSTER, [sw(1), move(FOE_IDLE)])
+    const mate = r.state.sides[0].team[1]
+    expect(mate.status).toBeNull()
+    expect(mate.hp).toBeGreaterThanOrEqual(Math.floor(max / 2) + Math.floor(max / 4) - Math.floor(max / 16))
+    expect(r.events[0]).toEqual({ type: 'ability', side: 0, abilityId: 'passItAround' })
+  })
+
+  it('Puff Puff Pass withdraws it, and the replacement is treated too', () => {
+    const s = battle('gift-four-twenty')
+    hurt(s)
+    tank(activeOf(s, 1))
+    const r = resolveTurn(s, ROSTER, [move(0), move(FOE_IDLE)])
+    expect(r.state.phase).toBe('replace')
+    const after = resolveReplacements(r.state, ROSTER, [1, null])
+    expect(after.events[0]).toEqual({ type: 'ability', side: 0, abilityId: 'passItAround' })
+    expect(after.state.sides[0].team[1].status).toBeNull()
+  })
+
+  it('does nothing when it is Neutralized', () => {
+    const s = battle('gift-four-twenty')
+    hurt(s)
+    activeOf(s, 0).hp = 0
+    const r = resolveReplacements({ ...s, phase: 'replace', needsReplacement: [true, false] }, ROSTER, [1, null])
+    expect(ofType(r.events, 'ability')).toEqual([])
+    expect(r.state.sides[0].team[1].status?.name).toBe('Bleeding')
+  })
+})
+
+describe('Mekhane (SCP-ADM-6)', () => {
+  const ALL = ['atk', 'def', 'spa', 'spd', 'spe'] as const
+  /** Mekhane in slot 2 behind a healthy lead, with `fallen` (up to 4) other teammates Neutralized. */
+  const lastStand = (fallen: number) => {
+    const s = createBattle(ROSTER, [padTeam(ROSTER, ['scp-173', 'scp-131', 'gift-mekhane']), padTeam(ROSTER, [WALL])], [0, 0], 1)
+    for (const i of [1, 3, 4, 5].slice(0, fallen)) s.sides[0].team[i].hp = 0
+    return s
+  }
+
+  it('Reassembly: on entry, +1 to every stat but HP per Neutralized teammate', () => {
+    const r = resolveTurn(lastStand(3), ROSTER, [sw(2), move(FOE_IDLE)])
+    const m = activeOf(r.state, 0)
+    expect(m.speciesId).toBe('gift-mekhane')
+    for (const stat of ALL) expect(m.stages[stat]).toBe(3)
+    expect(ofType(r.events, 'ability')).toEqual([{ type: 'ability', side: 0, abilityId: 'reassembly' }])
+  })
+
+  it('Reassembly: nothing with no teammates down, and the opponent\'s losses never count', () => {
+    const s = lastStand(0)
+    for (const c of s.sides[1].team.slice(1)) c.hp = 0
+    const r = resolveTurn(s, ROSTER, [sw(2), move(FOE_IDLE)])
+    for (const stat of ALL) expect(activeOf(r.state, 0).stages[stat]).toBe(0)
+    expect(ofType(r.events, 'ability')).toEqual([])
+  })
+
+  it('Flesh Is Weak deals double damage to Biological targets', () => {
+    // The same Biological target, with and without the bonus.
+    const dex = recast(WALL, { types: ['Biological'] })
+    const flesh = dex.moves['flesh-is-weak']
+    const damage = (m: typeof flesh) =>
+      expectedDamage(dex, createCombatant(dex, 'gift-mekhane'), createCombatant(dex, WALL), m)
+    expect(damage(flesh) / damage({ ...flesh, powerVsType: undefined })).toBeCloseTo(2, 1)
   })
 })

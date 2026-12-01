@@ -1126,6 +1126,27 @@ const ABILITY_LIST: AbilityData[] = [
       'Once per battle, at the end of a turn below 1/4 HP, its HP returns to what it was two turns ago. Time runs the other way: opponents raising its stats instead of lowering them.',
     rules: [{ kind: 'rewind', below: 1 / 4 }, { kind: 'reverseStatDrops' }],
   },
+  {
+    id: 'knowYourEnemy',
+    name: 'Know Your Enemy',
+    description:
+      'Trained for the worst: for each class the opponent sits above Safe (Euclid 1 up to Apollyon 4), it deals 10% more damage to it and takes 10% less from it.',
+    rules: [{ kind: 'classScaled', perTier: 0.1 }],
+  },
+  {
+    id: 'passItAround',
+    name: 'Pass It Around',
+    description:
+      'When it switches out (not when Neutralized), the teammate coming in heals 1/4 of its max HP and is cured of its status.',
+    rules: [{ kind: 'passItAround', fraction: 1 / 4 }],
+  },
+  {
+    id: 'reassembly',
+    name: 'Reassembly',
+    description:
+      'A last stand: each teammate already Neutralized is a piece of the Broken God. When it enters, every stat but HP rises by 1 per piece.',
+    rules: [{ kind: 'reassembly', maxPieces: 5, perPiece: { atk: 1, def: 1, spa: 1, spd: 1, spe: 1 } }],
+  },
   // wave 12
   {
     id: 'freezingFog',
