@@ -2242,6 +2242,79 @@ const ABILITY_LIST: AbilityData[] = [
     description: "The first time it survives a damaging hit after entering, Defense +1.",
     rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
   },
+  // wave 27
+  {
+    id: 'catchy',
+    name: "Catchy",
+    description: "When it enters the field, the opponent picks up the word: Sp. Def −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spd: -1 } }],
+  },
+  {
+    id: 'nineTails',
+    name: "Nine Tails",
+    description: "The first time it survives a damaging hit after entering, Speed +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spe: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'hallucinatoryCroak',
+    name: "Hallucinatory Croak",
+    description: "Each damaging hit it lands has a 10% chance to make the target Amnesiac.",
+    rules: [{ kind: 'afflictOnHit', status: 'Amnesiac', chance: 10 }],
+  },
+  {
+    id: 'sillyFace',
+    name: "Silly Face",
+    description: "Hard to take seriously: when it enters the field, the opponent’s Attack −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { atk: -1 } }],
+  },
+  {
+    id: 'baited',
+    name: "Baited",
+    description: "Its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'dreadful',
+    name: "Dreadful",
+    description: "When it enters the field, the opponent freezes in fear: Attack −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { atk: -1 } }],
+  },
+  {
+    id: 'exhaustion',
+    name: "Exhaustion",
+    description: "At the end of each turn, the opponent loses 1/16 of its max HP.",
+    rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'scrapArmor',
+    name: "Scrap Armor",
+    description: "Takes 0.8x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
+  },
+  {
+    id: 'adhesive',
+    name: "Adhesive",
+    description: "An attacker that hits it with a Physical move has a 10% chance to be Stunned, stuck fast.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Stunned', chance: 10 }],
+  },
+  {
+    id: 'adaptiveImmunity',
+    name: "Adaptive Immunity",
+    description: "After taking damage from a move, takes 25% less damage from that type until it switches out. Remembers only the latest type.",
+    rules: [{ kind: 'adaptive', multiplier: 0.75 }],
+  },
+  {
+    id: 'siren',
+    name: "Siren",
+    description: "Each damaging hit it lands has a 10% chance to Stun the target.",
+    rules: [{ kind: 'afflictOnHit', status: 'Stunned', chance: 10 }],
+  },
+  {
+    id: 'soundproofed',
+    name: "Soundproofed",
+    description: "Nobody hears a thing: takes 0.8x damage from Special moves.",
+    rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.8 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
