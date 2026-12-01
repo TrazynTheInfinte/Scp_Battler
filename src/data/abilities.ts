@@ -1865,6 +1865,67 @@ const ABILITY_LIST: AbilityData[] = [
     description: "Strikes from the walls: its damaging hits are critical 1 time in 8.",
     rules: [{ kind: 'critChance', oneIn: 8 }],
   },
+  // wave 22
+  {
+    id: 'openingNight',
+    name: "Opening Night",
+    description: "When it enters the field, the opponent is drawn into the play: Sp. Def −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spd: -1 } }],
+  },
+  {
+    id: 'squishyFrame',
+    name: "Squishy Frame",
+    description: "It reshapes around the dent: the first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'compulsiveLifting',
+    name: "Compulsive Lifting",
+    description: "Each damaging hit it lands has a 10% chance to Stun the target with the urge to lift something.",
+    rules: [{ kind: 'afflictOnHit', status: 'Stunned', chance: 10 }],
+  },
+  {
+    id: 'wrongColour',
+    name: "Wrong Colour",
+    description: "When it enters the field, the opponent cannot trust its eyes: Accuracy −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { acc: -1 } }],
+  },
+  {
+    id: 'sayCheese',
+    name: "Say Cheese",
+    description: "An attacker that hits it with a Special move has a 20% chance to become Amnesiac.",
+    rules: [{ kind: 'afflictAttacker', category: 'Special', status: 'Amnesiac', chance: 20 }],
+  },
+  {
+    id: 'sproutingEyes',
+    name: "Sprouting Eyes",
+    description: "An attacker that hits it with a Physical move has a 20% chance to start Bleeding as a new eye grows.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Bleeding', chance: 20 }],
+  },
+  {
+    id: 'worldSickness',
+    name: "World Sickness",
+    description: "At the end of each turn, the opponent loses 1/16 of its max HP.",
+    rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'eatTheDead',
+    name: "Eat the Dead",
+    description: "The maggots eat any torn tissue: it can never start Bleeding.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Bleeding'] }],
+  },
+  {
+    id: 'bindingChains',
+    name: "Binding Chains",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'newCarriage',
+    name: "New Carriage",
+    description: "It builds a car from what hit it: the first time it survives a damaging hit after entering, Attack +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { atk: 1 }, maxPerEntry: 1 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(

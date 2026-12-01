@@ -109,8 +109,8 @@ function withPlan(session: Session): Session {
 
 function continueWithAi(session: Session, steps: Step[]): Advance {
   let state = steps[steps.length - 1].after
-  // If only the AI needs a replacement, it picks immediately.
-  if (state.phase === 'replace' && !state.needsReplacement[PLAYER]) {
+  // If only the AI needs a replacement, it picks immediately (again if Traps neutralize the pick).
+  while (state.phase === 'replace' && !state.needsReplacement[PLAYER]) {
     const pick = aiReplacement(session, state)
     const step = toStep(session.dex, state, resolveReplacements(state, session.dex, [null, pick]), session.opponent?.tag)
     steps.push(step)
