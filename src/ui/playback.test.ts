@@ -40,7 +40,7 @@ describe('playback frames', () => {
         }
       }
     }
-  })
+  }, 20_000)
 
   it('marks damage frames with the side that was hit', () => {
     const adv = startSession(

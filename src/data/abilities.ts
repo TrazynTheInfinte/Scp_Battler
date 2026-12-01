@@ -2388,6 +2388,79 @@ const ABILITY_LIST: AbilityData[] = [
     description: "When it enters the field, the opponent lowers its guard and loses its stat boosts.",
     rules: [{ kind: 'clearOpponentBoostsOnEntry' }],
   },
+  // wave 29
+  {
+    id: 'rawNerves',
+    name: "Raw Nerves",
+    description: "The first time it survives a damaging hit after entering, Speed +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spe: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'hypnoticFlock',
+    name: "Hypnotic Flock",
+    description: "When it enters the field, the opponent is mesmerised: Accuracy −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { acc: -1 } }],
+  },
+  {
+    id: 'replaceParts',
+    name: "Replace Parts",
+    description: "Heals 1/16 of its max HP at the end of each turn.",
+    rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'loopedTime',
+    name: "Looped Time",
+    description: "After taking damage from a move, takes 25% less damage from that type until it switches out. Remembers only the latest type.",
+    rules: [{ kind: 'adaptive', multiplier: 0.75 }],
+  },
+  {
+    id: 'bristlingNails',
+    name: "Bristling Nails",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'waxHeart',
+    name: "Wax Heart",
+    description: "Its flame is its own: it can never start Burning.",
+    rules: [{ kind: 'statusImmunity', statuses: ['Burning'] }],
+  },
+  {
+    id: 'endearing',
+    name: "Endearing",
+    description: "Hard to hit a teddy bear: when it enters the field, the opponent’s Attack −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { atk: -1 } }],
+  },
+  {
+    id: 'silentWings',
+    name: "Silent Wings",
+    description: "Its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'mimicShell',
+    name: "Mimic Shell",
+    description: "Takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'twoLives',
+    name: "Two Lives",
+    description: "The first time it survives a damaging hit after entering, Speed +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spe: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'confettiFallout',
+    name: "Confetti Fallout",
+    description: "Each damaging hit it lands has a 10% chance to set the target Burning.",
+    rules: [{ kind: 'afflictOnHit', status: 'Burning', chance: 10 }],
+  },
+  {
+    id: 'pheromoneMark',
+    name: "Pheromone Mark",
+    description: "Deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
