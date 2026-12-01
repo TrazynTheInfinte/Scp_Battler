@@ -1798,6 +1798,73 @@ const ABILITY_LIST: AbilityData[] = [
     description: "Only ink and paper: takes 0.75x damage from Special moves.",
     rules: [{ kind: 'damageTaken', category: 'Special', multiplier: 0.75 }],
   },
+  // wave 21
+  {
+    id: 'machineBrood',
+    name: "Machine Brood",
+    description: "An attacker that hits it with a Physical move has a 20% chance to become Irradiated.",
+    rules: [{ kind: 'afflictAttacker', category: 'Physical', status: 'Irradiated', chance: 20 }],
+  },
+  {
+    id: 'flockWits',
+    name: "Flock Wits",
+    description: "When it enters the field, the opponent loses its stat boosts.",
+    rules: [{ kind: 'clearOpponentBoostsOnEntry' }],
+  },
+  {
+    id: 'overgrowth',
+    name: "Overgrowth",
+    description: "Heals 1/16 of its max HP at the end of each turn.",
+    rules: [{ kind: 'healEachTurn', fraction: 1 / 16 }],
+  },
+  {
+    id: 'bystanderEffect',
+    name: "Bystander Effect",
+    description: "Nobody steps in: deals 1.3x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.3 }],
+  },
+  {
+    id: 'thirtyThousand',
+    name: "Thirty Thousand",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'coralShell',
+    name: "Coral Shell",
+    description: "Stone skin: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'tissueGraft',
+    name: "Tissue Graft",
+    description: "It grows around the wound: the first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'sporeSight',
+    name: "Spore Sight",
+    description: "Each damaging hit it lands has a 20% chance to make the target Amnesiac.",
+    rules: [{ kind: 'afflictOnHit', status: 'Amnesiac', chance: 20 }],
+  },
+  {
+    id: 'onlyGas',
+    name: "Only Gas",
+    description: "Nothing solid to hit: takes 0.75x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.75 }],
+  },
+  {
+    id: 'caretaker',
+    name: "Caretaker",
+    description: "It mends what lands on it: the first time it survives a damaging hit after entering, Sp. Def +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spd: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'holeDweller',
+    name: "Hole Dweller",
+    description: "Strikes from the walls: its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
