@@ -2005,6 +2005,85 @@ const ABILITY_LIST: AbilityData[] = [
     description: "It is already all blood: it can never start Bleeding.",
     rules: [{ kind: 'statusImmunity', statuses: ['Bleeding'] }],
   },
+  // wave 24
+  {
+    id: 'aloof',
+    name: "Aloof",
+    description: "It's a cat. It does what it wants: the opponent can't lower its stats.",
+    rules: [{ kind: 'blockStatDrops' }],
+  },
+  {
+    id: 'softFibres',
+    name: "Soft Fibres",
+    description: "Blows sink into the wool: takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'oldArmor',
+    name: "Old Armor",
+    description: "The first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'harvestProtocol',
+    name: "Harvest Protocol",
+    description: "Deals 1.2x damage to targets that have a status condition.",
+    rules: [{ kind: 'damageDealtVsStatused', multiplier: 1.2 }],
+  },
+  {
+    id: 'deafeningChorus',
+    name: "Deafening Chorus",
+    description: "When it enters the field, the opponent is deafened: Sp. Atk −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { spa: -1 } }],
+  },
+  {
+    id: 'reedCamouflage',
+    name: "Reed Camouflage",
+    description: "Strikes from the reeds: its damaging hits are critical 1 time in 8.",
+    rules: [{ kind: 'critChance', oneIn: 8 }],
+  },
+  {
+    id: 'unbreakableGlass',
+    name: "Unbreakable Glass",
+    description: "Takes 0.8x damage from Physical moves.",
+    rules: [{ kind: 'damageTaken', category: 'Physical', multiplier: 0.8 }],
+  },
+  {
+    id: 'evolvingParts',
+    name: "Evolving Parts",
+    description: "It adapts to what hurt it: the first time it survives a damaging hit after entering, Sp. Def +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { spd: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'dazzlingWings',
+    name: "Dazzling Wings",
+    description: "When it enters the field, the opponent is dazzled: Accuracy −1.",
+    rules: [{ kind: 'opponentStagesOnEntry', changes: { acc: -1 } }],
+  },
+  {
+    id: 'spinedSkin',
+    name: "Spined Skin",
+    description: "An attacker that damages it with a move loses 1/16 of its own max HP.",
+    rules: [{ kind: 'retaliate', fraction: 1 / 16 }],
+  },
+  {
+    id: 'hardwood',
+    name: "Hardwood",
+    description: "The first time it survives a damaging hit after entering, Defense +1.",
+    rules: [{ kind: 'boostWhenHit', changes: { def: 1 }, maxPerEntry: 1 }],
+  },
+  {
+    id: 'gnawing',
+    name: "Gnawing",
+    description: "Each damaging hit it lands has a 10% chance to make the target Bleed.",
+    rules: [{ kind: 'afflictOnHit', status: 'Bleeding', chance: 10 }],
+  },
+  {
+    id: 'metastasis',
+    name: "Metastasis",
+    description: "At the end of each turn, the opponent loses 1/16 of its max HP.",
+    rules: [{ kind: 'drainOpponentEachTurn', fraction: 1 / 16 }],
+  },
 ]
 
 export const ABILITIES: Readonly<Record<string, AbilityData>> = Object.fromEntries(
