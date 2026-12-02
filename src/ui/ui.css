@@ -5,6 +5,11 @@
   html {
     zoom: 1.25;
   }
+  /* The zoom scales vh too, so full-height boxes divide it back out to fit the window. */
+  body,
+  .screen {
+    min-height: calc(100vh / 1.25);
+  }
 }
 .screen {
   max-width: 480px;
@@ -320,7 +325,7 @@
 }
 /* Panels opened inside the pinned header scroll, so they never push it past a phone screen. */
 .builder-pinned .panel {
-  max-height: 40vh;
+  max-height: 65vh;
   overflow-y: auto;
 }
 .slot-cell {
@@ -347,6 +352,17 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.sort-select {
+  flex: none;
+  min-height: 40px;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  color: var(--fg);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .opponent-pick select {
   font: inherit;
@@ -433,20 +449,28 @@
   height: 16px;
   margin: 0;
 }
-/* PC: the team panel moves into a sticky right-hand sidebar, so the SCP list
-   gets the full height (playtesters: the top band left too much dead space).
-   Hidden down to one line, it goes back on top as a thin bar. */
+/* PC: the team panel moves into a right-hand sidebar, so the SCP list gets
+   the full height (playtesters: the top band left too much dead space).
+   The screen is locked to the window and the list and the sidebar scroll
+   separately (playtesters: "separate scroll bars"). Hidden down to one line,
+   the team goes back on top as a thin bar. */
 @media (min-width: 760px) {
   .screen.builder-screen {
     max-width: 1100px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: 'head head' 'body pinned';
     align-items: start;
     column-gap: 16px;
+    box-sizing: border-box;
+    height: 100vh;
+    min-height: 0;
+    padding-bottom: 16px;
   }
   .screen.builder-screen.team-collapsed {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas: 'head' 'pinned' 'body';
   }
   .builder-screen > .screen-head {
@@ -454,12 +478,26 @@
   }
   .builder-screen > .builder-body {
     grid-area: body;
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+  /* The search row stays put while the list under it scrolls. */
+  .builder-screen > .builder-body > .builder-search {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+    padding-bottom: 4px;
   }
   .builder-screen:not(.team-collapsed) > .builder-pinned {
     grid-area: pinned;
-    top: 12px;
-    max-height: calc(100vh - 24px);
+    position: static;
+    max-height: 100%;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -480,8 +518,23 @@
   .builder-screen:not(.team-collapsed) .builder-pinned > .row > .battle-btn {
     flex-basis: 100%;
   }
+  /* The sidebar scrolls as a whole, so its Equipment panel can show every description at once. */
+  .builder-screen:not(.team-collapsed) .builder-pinned .panel {
+    max-height: none;
+  }
+  .builder-screen:not(.team-collapsed) .builder-pinned > * {
+    flex-shrink: 0;
+  }
   .builder-screen.team-collapsed > .builder-pinned {
     grid-area: pinned;
+    position: static;
+  }
+}
+/* The PC zoom (top of this file) scales vh too, so undo it to fit the window. */
+@media (min-width: 1100px) {
+  .screen.builder-screen {
+    height: calc(100vh / 1.25);
+    min-height: 0;
   }
 }
 /* Wide enough (in layout pixels, after the PC scale below) for the filters to sit in their own column. */
@@ -502,6 +555,8 @@
   .filter-panel {
     display: flex;
     grid-area: panel;
+    position: sticky;
+    top: 0;
   }
   .filter-panel fieldset {
     grid-template-columns: 1fr;

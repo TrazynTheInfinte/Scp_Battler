@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ROSTER, ROSTER_ORDER } from '../data/roster'
 import { padTeam } from '../engine/testing/teams'
 import { artCredit, ART_SOURCE, DOSSIERS } from '../data/dossiers'
-import { NO_FILTER, filterRoster, isFiltering, type RosterFilter } from './rosterFilter'
+import { NO_FILTER, filterRoster, isFiltering, sortRoster, type RosterFilter } from './rosterFilter'
 import {
   MAX_NAME_LENGTH,
   MAX_SAVED_TEAMS,
@@ -186,5 +186,15 @@ describe('roster filter', () => {
     expect(bioOrMemetic).not.toContain('scp-173')
     // Biological AND Keter: only these.
     expect(ids({ types: new Set(['Biological'] as const), classes: new Set(['Keter'] as const) })).toEqual(['scp-016', 'scp-058', 'scp-129', 'scp-149', 'scp-150', 'scp-165', 'scp-169', 'scp-236', 'scp-299', 'scp-307', 'scp-353', 'scp-363', 'scp-496', 'scp-532', 'scp-610', 'scp-631', 'scp-659', 'scp-667', 'scp-673', 'scp-679', 'scp-682', 'scp-718', 'scp-722', 'scp-742', 'scp-770', 'scp-775', 'scp-939', 'scp-968', 'scp-1013'])
+  })
+
+  it('sorts by class (the roster order) or by number, Operatives last', () => {
+    expect(sortRoster(ROSTER_ORDER, 'class')).toBe(ROSTER_ORDER)
+    const byNumber = sortRoster(ROSTER_ORDER, 'number')
+    expect([...byNumber].sort()).toEqual([...ROSTER_ORDER].sort())
+    expect(byNumber.slice(0, 3)).toEqual(['scp-001', 'scp-008', 'scp-009'])
+    expect(byNumber.slice(-3)).toEqual(ROSTER_ORDER.filter((id) => id.startsWith('op-')))
+    const nums = byNumber.filter((id) => id.startsWith('scp-')).map((id) => Number(/\d+/.exec(id)![0]))
+    expect(nums).toEqual([...nums].sort((a, b) => a - b))
   })
 })

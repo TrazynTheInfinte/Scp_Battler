@@ -24,7 +24,7 @@ import { lockedGifts } from '../../online/accountData'
 import { DossierCard, ScreenGuideButton, TypeChartButton } from '../components'
 import { hiddenSlot } from '../hidden'
 import { TEAM_BUILDER_GUIDE } from '../screenGuides'
-import { NO_FILTER, filterRoster, isFiltering, type RosterFilter } from '../rosterFilter'
+import { NO_FILTER, filterRoster, isFiltering, sortRoster, type RosterFilter, type RosterSort } from '../rosterFilter'
 import { useToggle } from '../hooks'
 import { MAX_NAME_LENGTH, MAX_SAVED_TEAMS, type SavedTeam } from '../savedTeams'
 import type { TeamShelf } from '../teamShelf'
@@ -212,13 +212,17 @@ export function TeamBuilderScreen({
   const [name, setName] = useState('')
   const [filter, setFilter] = useState<RosterFilter>(NO_FILTER)
   const [showFilters, setShowFilters] = useState(false)
+  const [sort, setSort] = useState<RosterSort>('class')
   const [collapsed, setCollapsedState] = useState(readCollapsed)
   const setCollapsed = (c: boolean) => {
     setCollapsedState(c)
     writeCollapsed(c)
   }
   // The Account's Gift SCPs come first, so they're easy to find.
-  const available = useMemo(() => [...GIFT_ORDER.filter((id) => grants.includes(id)), ...ROSTER_ORDER], [grants])
+  const available = useMemo(
+    () => [...GIFT_ORDER.filter((id) => grants.includes(id)), ...sortRoster(ROSTER_ORDER, sort)],
+    [grants, sort],
+  )
   const shown = useMemo(() => filterRoster(ROSTER, available, DOSSIERS, filter), [available, filter])
   const activeFilters = filter.types.size + filter.classes.size
 
@@ -488,6 +492,15 @@ export function TeamBuilderScreen({
             value={filter.query}
             onChange={(e) => setFilter({ ...filter, query: e.target.value })}
           />
+          <select
+            className="sort-select"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as RosterSort)}
+            aria-label="Sort SCPs"
+          >
+            <option value="class">By class</option>
+            <option value="number">By number</option>
+          </select>
           <button
             className="btn btn-small filters-toggle"
             onClick={() => setShowFilters((v) => !v)}

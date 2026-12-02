@@ -34,3 +34,20 @@ export function filterRoster(
     return haystack.includes(q)
   })
 }
+
+/** The Team Builder's list order: by object class (the roster's own order), or by SCP number. */
+export type RosterSort = 'class' | 'number'
+
+const scpNumber = (id: string) => /^scp-(\d+)/.exec(id)?.[1]
+
+/**
+ * `order` re-sorted for the Sort menu. 'number' puts numbered SCPs in
+ * ascending order (an -EX shares its number's spot) and keeps everything
+ * without a number, such as Operatives, after them in its given order.
+ */
+export function sortRoster(order: readonly string[], sort: RosterSort): readonly string[] {
+  if (sort === 'class') return order
+  const numbered = order.filter((id) => scpNumber(id) !== undefined)
+  const rest = order.filter((id) => scpNumber(id) === undefined)
+  return [...numbered.sort((a, b) => Number(scpNumber(a)) - Number(scpNumber(b))), ...rest]
+}

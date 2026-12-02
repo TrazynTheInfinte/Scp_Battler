@@ -16,6 +16,16 @@ export interface Update {
 
 export const UPDATES: readonly Update[] = [
   {
+    id: '2026-12-02-team-builder',
+    date: '2026-12-02',
+    title: 'Team Builder tweaks',
+    added: ['Sort the SCP list by number as well as by object class.'],
+    changed: [
+      'On PC, the SCP list and your team panel now scroll separately.',
+      'The Equipment panel is bigger, so its descriptions are easier to read.',
+    ],
+  },
+  {
     id: '2026-11-30-wave-29',
     date: '2026-11-30',
     title: 'Wave 29',
